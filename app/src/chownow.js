@@ -8,16 +8,32 @@ if (orderLinks.length && !document.querySelector('script[data-chownow-company-id
   let open = false;
   let previousOverflow = '';
   let inertBefore = [];
-  const setBehavior = () => orderLinks.forEach(link => { link.dataset.chownowBehavior = phone.matches ? 'linkout' : 'overlay'; });
+  const isMobile = () => phone.matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const setBehavior = () => orderLinks.forEach(link => { link.dataset.chownowBehavior = isMobile() ? 'linkout' : 'overlay'; });
   setBehavior();
   phone.addEventListener('change', setBehavior);
 
   orderLinks.forEach(link => {
     link.addEventListener('click', event => {
-      if (typeof window.ChowNow?.orderOnline !== 'function') return;
+      const modified = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      // Use the real link on mobile: ChowNow requires first-party cookie access
+      // on iPhone and cannot reliably complete ordering inside an embedded frame.
+      if (isMobile()) {
+        link.setAttribute('href', hrefs.get(link));
+        event.stopImmediatePropagation();
+        return;
+      }
+      // ChowNow can expose a no-op orderOnline
+      // function on unsupported browsers (including Chrome on iOS), so function
+      // presence alone does not mean the overlay was initialized.
+      if (typeof window.ChowNow?.orderOnline !== 'function' || !document.querySelector('.chownow-container')) {
+        link.setAttribute('href', hrefs.get(link));
+        event.stopImmediatePropagation();
+        return;
+      }
       // The vendor removes hrefs; restore link semantics while allowing its
       // click handler to open the provider. Modified clicks stay normal links.
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      if (modified) {
         event.stopImmediatePropagation();
         return;
       }
