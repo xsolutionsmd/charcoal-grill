@@ -99,3 +99,7 @@ The repository's reference-design skill and `docs/DESIGN_WORKFLOW.md` provide th
 local implementation route; preserve task-specific role restrictions and existing
 branch, endpoint and release boundaries. Keep separate pages where requested,
 no decorative numbering, and the already confirmed business-asset authorization.
+
+<!-- roost:guide:start -->
+Read [docs/roost/sandbox-and-production.md](docs/roost/sandbox-and-production.md) before working on this app.
+<!-- roost:guide:end -->
